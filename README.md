@@ -1,246 +1,71 @@
-# KnowledgeGraph-RAG
+<p><img src=".github/readme/banner.svg" width="100%" alt="KnowledgeGraph-RAG, a moving web of ideas drawn out of the project's own code"></p>
 
-## 🚀 Project Overview
+Upload a few PDFs, ask a question, and get one answer with the document and page it came from. It searches in two ways at once: by meaning, and by which ideas the documents have in common.
 
-**KnowledgeGraph-RAG** is an advanced, open-source system for Retrieval-Augmented Generation (RAG) using knowledge graphs and Large Language Models (LLMs). By extracting structured knowledge from PDFs and scientific papers, it enables explainable, multilingual, and context-aware question-answering for research and enterprise use.
+[Run it](#run-it) &nbsp; [How it works](#how-it-works) &nbsp; [What it gets wrong](#what-it-cant-do-yet)
 
-- **Value Proposition:**  
-  Move beyond vector-only RAG: leverage explicit relationships between concepts, entities, and documents for richer, more explainable answers. Multilingual support and exportable history make it perfect for research, education, and enterprise knowledge management.
+**July 2025: working prototype.** I repaired the install in December 2026.
 
----
+<p><img src=".github/readme/app.jpg" width="100%" alt="The app with two PDFs uploaded on the left and a chat panel on the right"></p>
 
-## 🧠 Conceptual Background
+<p><sub>The real app, filled with made-up file names.</sub></p>
 
-### What is a Knowledge Graph?
+## How it works
 
-A **knowledge graph** is a network of real-world entities (like people, places, or concepts) and their relationships. Imagine a mind map: each node is an entity, each edge a relationship (e.g., "Paper A uses Method B"). Knowledge graphs enable machines to reason about context and connections, not just keywords.
+Most tools that answer questions about documents cut the text into pieces and look for the pieces that sound most like your question. That misses links between pages that use different words for the same thing.
 
-### Retrieval-Augmented Generation (RAG)
+So this one also builds a graph. A language model reads every piece and lists the ideas in it. When two pieces mention the same idea, they're joined, even if they sit in different documents.
 
-RAG systems combine information retrieval (finding relevant facts) with generation (LLMs composing answers). Instead of generating from scratch, the LLM is "grounded" by retrieved data—here, from both vectors *and* the knowledge graph.
+<p><img src=".github/readme/how.svg" width="100%" alt="PDFs are cut into chunks of 800 characters. Ideas in each are found by a language model. The best three chunks by meaning and the best three by shared idea go into one answer with the document and page"></p>
 
-### Agents & Tools
+| Read first | What's in it |
+|---|---|
+| [`modules/agent.py`](KG_RAG_backend/modules/agent.py) | Runs both searches and writes the one answer |
+| [`modules/tools.py`](KG_RAG_backend/modules/tools.py) | The two searches |
+| [`modules/KnowledgeGraph.py`](KG_RAG_backend/modules/KnowledgeGraph.py) | Builds the graph in Neo4j |
 
-- **Agents**: Specialized LLM-powered modules that orchestrate retrieval, entity linking, and answer synthesis.
-- **Tools**: Modular components—PDF loaders, entity extractors, graph search, etc.—that agents can call to complete queries.
+## Run it
 
-### PDF-Graph-Based RAG
+You need Python 3.11, Node, Docker, a [Neo4j](https://neo4j.com/product/auradb/) database and a [Together AI](https://www.together.ai/) key. Use an **empty** Neo4j database: building a graph wipes whatever is in it.
 
-Instead of treating each PDF as a "bag of words," this system:
-1. Splits PDFs into chunks (paragraphs, sections).
-2. Extracts entities (methods, datasets, concepts) using NER (Named Entity Recognition).
-3. Builds a relational graph: chunks ↔ entities ↔ documents.
-4. At query time, retrieves not just similar text, but also related entities & their context.
+```bash
+git clone https://github.com/DhruvJ2k4/KnowledgeGraph-RAG.git
+cd KnowledgeGraph-RAG
+python3.11 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
 
-**This approach provides more explainable, connected answers than plain vector search.**
-
----
-
-## 🏛️ Architecture
-
-- **Frontend (TypeScript/React/Streamlit)**:  
-  - Chat interface for querying the knowledge graph.
-- **Backend (Python/FastAPI/Neo4j/LLM)**:  
-  - PDF ingestion, chunking, and entity extraction.
-  - Knowledge graph creation and Cypher querying.
-  - Agent and tool orchestration for advanced QA.
-  - Secure user management and history storage.
-- **Integrations**:
-  - **LLMs**: OpenAI, Together AI, or local models (environment-configurable).
-  - **Neo4j**: Graph database for entity storage and query.
-  - **Vector Store**: For semantic retrieval.
-  - **PDF Parsing**: Robust chunking for scientific docs.
-
-**Environment Variables**:  
-- `TOGETHER_API_KEY` (LLM access, for mistralai/Mistral-7B-Instruct-v0.2)  
-- `OPENAI_API_KEY` (optional)  
-- `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD` (graph DB)  
-
----
-
-## 🗂️ Repository Structure
-
-```
-KnowledgeGraph-RAG/
-│
-├── frontend/                # React frontend (UI, API calls, visualization)
-│   ├── src/
-│   │   ├── components/      # React components
-│   │   ├── hooks/           # Custom React hooks
-│   │   ├── lib/             # API utilities
-│   │   ├── App.tsx          # Main app entry
-│   │   └── ...              
-│   ├── public/              # Static assets
-│   ├── index.html           # HTML entry point
-│   └── ...                  
-│
-├── KG_RAG_backend/          # Python backend (FastAPI, Neo4j, LLM)
-│   ├── main.py              # FastAPI app entry
-│   ├── modules/             # Core modules (KnowledgeGraph, tools, etc.)
-│   ├── routers/             # API routers
-│   ├── data/                # Data storage (PDFs, entities, graphs)
-│   ├── db/                  # Database utilities
-│   ├── auth/                # Authentication logic
-│   ├── utils/               # Utility functions
-│   └── ...                  
-│
-├── docker-compose.yml       # Docker orchestration
-├── requirements.txt         # Python dependencies
-├── README.md                # Project documentation
-└── ...
+cd KG_RAG_backend
+docker compose up -d postgres      # holds the user accounts
+cp .env.example .env               # then add your Neo4j and Together details
+uvicorn main:app --port 8000
 ```
 
----
+In a second terminal:
 
-## 🛠️ Installation
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/DhruvJ2k4/KnowledgeGraph-RAG.git
-   cd KnowledgeGraph-RAG
-   ```
+| Do this | You should see |
+|---|---|
+| Open `localhost:8000/health` | `{"status":"ok"}` |
+| Open the address Vite prints, and register | The screen above, with no files |
+| Upload two short PDFs, then open **Knowledge Graph** and build it | Each file marked "Graph Built" |
+| Ask something both files touch on | One answer, ending with the documents and pages it used |
 
-2. **Setup Python environment:**
-   ```bash
-   python3 -m venv venv
-   source venv/bin/activate
-   pip install -r requirements.txt
-   ```
+Checked again in December 2026: the install, the server, accounts, and the web app. Not checked again: the last two rows, because they need live Neo4j and Together accounts.
 
-3. **Frontend (optional):**
-   ```bash
-   cd frontend
-   npm install
-   npm run build
-   # or for development
-   npm run dev
-   ```
+## What it can't do yet
 
-4. **Configure environment variables:**
-   - Copy `.env.example` to `.env` and set required keys.
+- **The Visualization tab shows a fixed example.** Your real graph is in Neo4j, but that tab doesn't draw it.
+- Building a graph clears the whole Neo4j database, for every user. It's safe for one person and not for two.
+- There are no accuracy numbers. I haven't measured whether the graph beats plain search on the same questions, and that is the first thing I'd want to know.
+- Scanned PDFs without real text won't work, because there's no text recognition.
+
+MIT licence, see [`LICENSE`](LICENSE).
 
 ---
 
-## Usage
-
-- **Upload PDFs:**  
-  Use the web interface or API `/upload` endpoint.
-
-- **Build the Knowledge Graph:**  
-  Click "Build KG" or use the backend API.
-
-- **Chat/Query Examples:**
-  - "Show me all datasets related to BERT."
-  - "What methods are used in Document 3, Page 5?"
-  - "Find papers connecting 'contrastive learning' and 'graph neural networks'."
-
----
-
-## 📖 API Reference
-
-### Backend Endpoints
-
-- **PDF Upload:** `POST /data-loader/upload`
-- **List PDFs:** `GET /data-loader/list`
-- **Delete PDF:** `DELETE /data-loader/delete/{fileId}`
-- **PDF Status:** `GET /data-loader/status/{fileId}`
-- **Process PDFs:** `POST /KG-status/pdf-status`
-- **Extract Entities:** `POST /KG-status/entity-extractor`
-- **Build Knowledge Graph:** `POST /KG-status/build-kg`
-- **Update Knowledge Graph:** `POST /KG-status/update-kg`
-- **Delete PDF Status:** `DELETE /KG-status/pdf-status`
-- **Get KG Status:** `GET /KG-status/status`
-
-See [frontend/src/lib/api.ts](frontend/src/lib/api.ts) for TypeScript API client usage.
-
----
-
-### Data Models
-
-- **PDFFile**:  
-  See [`PDFFile`](frontend/src/types/index.ts) for structure.
-- **KnowledgeGraphStatus**:  
-  See [`KnowledgeGraphStatus`](frontend/src/types/index.ts) for status fields.
-- **GraphNode**:  
-  See [`GraphNode`](frontend/src/types/index.ts) for node structure.
-
----
-
-## Supported Features
-
-- PDF ingestion & chunking
-- Custom Named Entity Recognition (NER)
-- Knowledge graph creation and Cypher querying
-- Hybrid retrieval (vector + graph)
-- User authentication & history
-- Dockerized deployment
-- LLM-augmented agents and tools
-
----
-## 🐳 Docker Compose Setup
-
-This project provides a ready-to-use `docker-compose.yml` for local development and testing with PostgreSQL and pgAdmin.  
-**We recommend including this file in your repository for easy onboarding and reproducibility.**
-
-### Services
-
-- **Postgres**  
-  - Image: `postgres:latest`
-  - User: `kgrag_user`
-  - Password: `kgrag_password`
-  - Database: `kgrag_db`
-  - Port: `5433` (host) → `5432` (container)
-  - Persistent volume: `postgres_data`
-- **pgAdmin**  
-  - Image: `dpage/pgadmin4:latest`
-  - Default email: `admin@admin.com`
-  - Default password: `admin`
-  - Port: `5051` (host) → `80` (container)
-  - Depends on Postgres
-
-### Usage
-
-1. **Start the stack:**
-   ```bash
-   docker-compose up -d
-   ```
-
-2. **Access pgAdmin:**  
-   Open [http://localhost:5051](http://localhost:5051)  
-   Login with the default credentials above.
-
-3. **Connect to Postgres:**  
-   - Host: `postgres`
-   - Port: `5432`
-   - User: `kgrag_user`
-   - Password: `kgrag_password`
-   - Database: `kgrag_db`
-
-4. **Stop the stack:**
-   ```bash
-   docker-compose down
-   ```
-
-### Networks & Volumes
-
-- **Network:** `kgrag_network` (isolated bridge)
-- **Volume:** `postgres_data` (persists database data)
-
----
-
-## 💡 Environment Variables
-
-| Variable             | Description                  |
-|----------------------|-----------------------------|
-| `TOGETHER_API_KEY`   | API key for LLM inference   |
-| `NEO4J_URI`          | Neo4j database URI          |
-| `NEO4J_USERNAME`     | Neo4j username              |
-| `NEO4J_PASSWORD`     | Neo4j password              |
-
-## 📜 License
-
-Open-source under the [MIT License](LICENSE).
-
-## 👤 Authors
-
-- [Dhruv Kalpesh Jadav](https://github.com/DhruvJ2k4)
+More by dhruv: [squadwriter](https://github.com/DhruvJ2k4/squadwriter) remembers every version of a prompt, and [bot-conversation-lab](https://github.com/DhruvJ2k4/bot-conversation-lab) makes two bots talk and scores them.
