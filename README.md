@@ -1,22 +1,26 @@
-<p><img src=".github/readme/banner.svg" width="100%" alt="KnowledgeGraph-RAG, a moving web of ideas drawn out of the project's own code"></p>
+# KnowledgeGraph-RAG
 
-Upload a few PDFs, ask a question, and get one answer with the document and page it came from. It searches in two ways at once: by meaning, and by which ideas the documents have in common.
+**Which passage supports an answer?** I built a PDF search system with two paths into the same document collection. One looks for similar text. The other follows ideas shared across passages.
 
-[Run it](#run-it) &nbsp; [How it works](#how-it-works) &nbsp; [What it gets wrong](#what-it-cant-do-yet)
+[![Illustration of a retrieval path from a question to a source](.github/readme/retrieval.svg)](https://dhruvj2k4.github.io/work/ai-systems/)
 
-**July 2025: working prototype.** I repaired the install in December 2026.
+[Trace a worked example](https://dhruvj2k4.github.io/work/ai-systems/) · [Search tools](KG_RAG_backend/modules/tools.py) · [Answer synthesis](KG_RAG_backend/modules/agent.py)
 
-<p><img src=".github/readme/app.jpg" width="100%" alt="The app with two PDFs uploaded on the left and a chat panel on the right"></p>
+## Follow a question through the system
 
-<p><sub>The real app, filled with made-up file names.</sub></p>
+1. **Index** · Extract text, split it into chunks and retain document metadata.
+2. **Retrieve** · Search by embedding similarity and follow shared entities in Neo4j.
+3. **Synthesize** · Supply the two sets of results to the model and ask for a grounded answer.
+4. **Review** · Check cited passages against the original PDFs. The portfolio example uses curated paths through a paper.
 
-## How it works
+<details>
+<summary>Open the app screenshot and architecture diagram</summary>
 
-Most tools that answer questions about documents cut the text into pieces and look for the pieces that sound most like your question. That misses links between pages that use different words for the same thing.
+![Document list and chat UI with sample filenames](.github/readme/app.jpg)
 
-So this one also builds a graph. A language model reads every piece and lists the ideas in it. When two pieces mention the same idea, they're joined, even if they sit in different documents.
+![PDF chunking, entity extraction and retrieval](.github/readme/how.svg)
 
-<p><img src=".github/readme/how.svg" width="100%" alt="PDFs are cut into chunks of 800 characters. Ideas in each are found by a language model. The best three chunks by meaning and the best three by shared idea go into one answer with the document and page"></p>
+</details>
 
 | Read first | What's in it |
 |---|---|
@@ -26,7 +30,11 @@ So this one also builds a graph. A language model reads every piece and lists th
 
 ## Run it
 
-You need Python 3.11, Node, Docker, a [Neo4j](https://neo4j.com/product/auradb/) database and a [Together AI](https://www.together.ai/) key. Use an **empty** Neo4j database: building a graph wipes whatever is in it.
+> [!WARNING]
+> Use a **dedicated, empty Neo4j database**. Rebuilding the graph clears the database across users. Run this as a single-user prototype with documents you have permission to process.
+
+
+You need Python 3.11, Node, Docker, a [Neo4j](https://neo4j.com/product/auradb/) database and a [Together AI](https://www.together.ai/) key.
 
 ```bash
 git clone https://github.com/DhruvJ2k4/KnowledgeGraph-RAG.git
@@ -36,7 +44,7 @@ pip install -r requirements.txt
 
 cd KG_RAG_backend
 docker compose up -d postgres      # holds the user accounts
-cp .env.example .env               # then add your Neo4j and Together details
+cp .env.example .env               # set Postgres, JWT, Together and NEO4J_URI, NEO4J_USERNAME, NEO4J_PASSWORD
 uvicorn main:app --port 8000
 ```
 
@@ -44,7 +52,7 @@ In a second terminal:
 
 ```bash
 cd frontend
-npm install
+npm ci --legacy-peer-deps
 npm run dev
 ```
 
@@ -55,17 +63,10 @@ npm run dev
 | Upload two short PDFs, then open **Knowledge Graph** and build it | Each file marked "Graph Built" |
 | Ask something both files touch on | One answer, ending with the documents and pages it used |
 
-Checked again in December 2026: the install, the server, accounts, and the web app. Not checked again: the last two rows, because they need live Neo4j and Together accounts.
+## Evaluating the graph
 
-## What it can't do yet
+The Visualization tab contains a fixed illustration. Inspect the generated graph in Neo4j. Use text-based PDFs for extraction.
 
-- **The Visualization tab shows a fixed example.** Your real graph is in Neo4j, but that tab doesn't draw it.
-- Building a graph clears the whole Neo4j database, for every user. It's safe for one person and not for two.
-- There are no accuracy numbers. I haven't measured whether the graph beats plain search on the same questions, and that is the first thing I'd want to know.
-- Scanned PDFs without real text won't work, because there's no text recognition.
+A useful comparison would hold the corpus and questions constant, identify the supporting pages in advance and measure how often vector search alone and hybrid search return those pages. This repository makes no measured retrieval advantage claim.
 
-MIT licence, see [`LICENSE`](LICENSE).
-
----
-
-More by dhruv: [squadwriter](https://github.com/DhruvJ2k4/squadwriter) remembers every version of a prompt, and [bot-conversation-lab](https://github.com/DhruvJ2k4/bot-conversation-lab) makes two bots talk and scores them.
+MIT licence, see [LICENSE](LICENSE).
