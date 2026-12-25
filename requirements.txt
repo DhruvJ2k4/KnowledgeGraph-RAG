@@ -1,15 +1,27 @@
+# Python 3.11
+# server
 fastapi==0.109.2
 uvicorn==0.27.1
+python-multipart==0.0.20
 python-dotenv==1.0.1
-neo4j
-pypdf2==3.0.1
-spacy==3.7.4
-sentence-transformers==2.5.1
-langchain
-openai==1.12.0
-scikit-learn==1.4.2
-langchain_openai
-langchain-core
-langchain-neo4j
-langchain-community
-langchain-huggingface
+pydantic-settings==2.10.1
+psutil==7.0.0
+# users and login
+SQLAlchemy==2.0.42
+psycopg2-binary==2.9.10
+python-jose==3.5.0
+passlib==1.7.4
+bcrypt==4.0.1
+# reading documents
+pypdf==5.9.0
+sentence-transformers==5.0.0
+faiss-cpu==1.11.0
+# the graph and the answers
+neo4j==5.28.2
+openai==1.98.0
+langchain==0.3.27
+langchain-core==0.3.72
+langchain-community==0.3.27
+langchain-huggingface==0.3.1
+langchain-neo4j==0.5.0
+langchain-openai==0.3.28
