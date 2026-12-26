@@ -2,11 +2,11 @@
 
 **Which passage supports an answer?** I built a PDF search system with two paths into the same document collection. One looks for similar text. The other follows ideas shared across passages.
 
-[![A graph linking self-attention, embeddings and translation in the Transformer paper](.github/readme/thread.jpg)](https://dhruvj2k4.github.io/#pages)
+[![A path from multiple heads through attention to the encoder in the Transformer paper](.github/readme/thread.jpg)](https://dhruvj2k4.github.io/#pages)
 
-**[Choose a graph node](https://dhruvj2k4.github.io/#pages)** to follow an example through three steps. FAISS retrieves a relevant passage, Neo4j connects entities across passages, and the search agent puts the evidence together.
+**[Explore ten concepts](https://dhruvj2k4.github.io/#pages)** from *Attention Is All You Need*. Choose a node to follow the connections behind a claim and check the paper. Then [remove a passage](https://dhruvj2k4.github.io/work/ai-systems/#bridge) to see how much of the explanation survives.
 
-I used curated passages from *Attention Is All You Need* for the illustration. The PDF pipeline stores source IDs with each chunk so you can inspect where a connection came from.
+I curated the examples in the interactive map. In the PDF search system, FAISS retrieves passages by meaning and Neo4j looks up related entities. Both indexes retain chunk IDs so the agent can point back to the page.
 
 [Trace a worked example](https://dhruvj2k4.github.io/work/ai-systems/) · [Search tools](KG_RAG_backend/modules/tools.py) · [Answer synthesis](KG_RAG_backend/modules/agent.py)
 
