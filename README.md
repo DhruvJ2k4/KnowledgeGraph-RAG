@@ -2,11 +2,17 @@
 
 **Which passage supports an answer?** I built a PDF search system with two paths into the same document collection. One looks for similar text. The other follows ideas shared across passages.
 
-[![Illustration of a retrieval path from a question to a source](.github/readme/retrieval.svg)](https://dhruvj2k4.github.io/work/ai-systems/)
+[![Two sources joined by a conversation ID, with the answer changing as evidence is added](.github/readme/thread.jpg)](https://dhruvj2k4.github.io/#pages)
+
+**[Pull the connecting thread](https://dhruvj2k4.github.io/#pages)** to see why two sources can answer different parts of a question. A client query shows how the review screen loads a score. The schema shows what ties the score to one conversation. Remove the schema and the answer loses that second claim.
+
+That reading exercise uses two hand-selected files from Conversation Lab. The document pipeline here works with PDFs, embeddings and Neo4j.
 
 [Trace a worked example](https://dhruvj2k4.github.io/work/ai-systems/) · [Search tools](KG_RAG_backend/modules/tools.py) · [Answer synthesis](KG_RAG_backend/modules/agent.py)
 
 ## Follow a question through the system
+
+[![A worked retrieval path through a research paper](.github/readme/retrieval.svg)](https://dhruvj2k4.github.io/work/ai-systems/)
 
 1. **Index** · Extract text, split it into chunks and retain document metadata.
 2. **Retrieve** · Search by embedding similarity and follow shared entities in Neo4j.
