@@ -2,11 +2,11 @@
 
 **Which passage supports an answer?** I built a PDF search system with two paths into the same document collection. One looks for similar text. The other follows ideas shared across passages.
 
-[![Two sources joined by a conversation ID, with the answer changing as evidence is added](.github/readme/thread.jpg)](https://dhruvj2k4.github.io/#pages)
+[![A graph linking self-attention, embeddings and translation in the Transformer paper](.github/readme/thread.jpg)](https://dhruvj2k4.github.io/#pages)
 
-**[Pull the connecting thread](https://dhruvj2k4.github.io/#pages)** to see why two sources can answer different parts of a question. A client query shows how the review screen loads a score. The schema shows what ties the score to one conversation. Remove the schema and the answer loses that second claim.
+**[Choose a graph node](https://dhruvj2k4.github.io/#pages)** to follow an example through three steps. FAISS retrieves a relevant passage, Neo4j connects entities across passages, and the search agent puts the evidence together.
 
-That reading exercise uses two hand-selected files from Conversation Lab. The document pipeline here works with PDFs, embeddings and Neo4j.
+I used curated passages from *Attention Is All You Need* for the illustration. The PDF pipeline stores source IDs with each chunk so you can inspect where a connection came from.
 
 [Trace a worked example](https://dhruvj2k4.github.io/work/ai-systems/) · [Search tools](KG_RAG_backend/modules/tools.py) · [Answer synthesis](KG_RAG_backend/modules/agent.py)
 
